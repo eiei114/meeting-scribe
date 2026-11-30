@@ -1,0 +1,44 @@
+[package]
+name = "meeting-scribe"
+version = "0.1.0"
+edition = "2021"
+description = "Windows meeting recorder: PC audio + microphone, live local transcription (whisper.cpp), Japanese translation, summaries by Claude Code / Codex / pi, saved as Markdown."
+license = "MIT"
+repository = "https://github.com/eiei114/meeting-scribe"
+publish = false
+
+[dependencies]
+# gpui-pre: a crates.io snapshot of Zed's gpui. App and platform crate must share one version.
+gpui = { package = "gpui-pre", version = "=0.3.14" }
+gpui_platform = { package = "gpui-pre-platform", version = "=0.3.14" }
+cpal = "0.18"
+hound = "3.5"
+anyhow = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.9"
+# Screenshots of the app playing sound: resize and JPEG (same image crate as gpui).
+image = { version = "0.25", default-features = false, features = ["jpeg"] }
+unicode-segmentation = "1"
+
+[target.'cfg(windows)'.dependencies]
+# Audio sessions (which app is playing) and window capture. Same major as gpui.
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_Media_Audio",
+    "Win32_Media_Audio_Endpoints",
+    "Win32_Storage_Xps",
+    "Win32_System_Com",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[build-dependencies]
+# Embeds assets/icon/meeting-scribe.ico as resource 1 (exe, window and taskbar icon).
+embed-resource = "3"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
